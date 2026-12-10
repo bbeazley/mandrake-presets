@@ -1,0 +1,86 @@
+name: Validate Presets
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run validator unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Validate preset schema, sizes, filenames, and collisions
+        run: python3 scripts/build_index.py --check --no-compare
+
+      - name: Validate example preset templates
+        run: |
+          shopt -s nullglob
+          example_files=(examples/*.toml)
+          if [ "${#example_files[@]}" -gt 0 ]; then
+            python3 scripts/build_index.py --strict-warnings --check-file "${example_files[@]}"
+          fi
+
+      - name: Dry-run index.json generation
+        run: |
+          python3 scripts/build_index.py --out "${RUNNER_TEMP}/index.json"
+          python3 -c 'import json, os; data = json.load(open(os.environ["RUNNER_TEMP"] + "/index.json", encoding="utf-8")); assert data["format_version"] == 1 and isinstance(data["presets"], list)'
+
+      # Optional client-parity check: set repository variable MANDRAKE_CHECK_PRESET_URL
+      # to a Linux x86_64 release archive (.tar.gz) or binary URL once a Mandrake release
+      # containing `--check-preset --strict` is published.
+      - name: Run mandrake --check-preset --strict (optional)
+        env:
+          MANDRAKE_CHECK_PRESET_URL: ${{ vars.MANDRAKE_CHECK_PRESET_URL }}
+        run: |
+          if [ -z "${MANDRAKE_CHECK_PRESET_URL}" ]; then
+            echo "MANDRAKE_CHECK_PRESET_URL is not configured; skipping mandrake binary check."
+            exit 0
+          fi
+
+          bin_dir="${RUNNER_TEMP}/mandrake-bin"
+          mkdir -p "${bin_dir}"
+          archive="${RUNNER_TEMP}/mandrake-release"
+          curl -fsSL "${MANDRAKE_CHECK_PRESET_URL}" -o "${archive}"
+
+          case "${MANDRAKE_CHECK_PRESET_URL}" in
+            *.tar.gz|*.tgz)
+              tar -xzf "${archive}" -C "${bin_dir}"
+              ;;
+            *.tar.xz)
+              tar -xJf "${archive}" -C "${bin_dir}"
+              ;;
+            *.zip)
+              unzip -q "${archive}" -d "${bin_dir}"
+              ;;
+            *)
+              mv "${archive}" "${bin_dir}/mandrake"
+              chmod +x "${bin_dir}/mandrake"
+              ;;
+          esac
+
+          mandrake_bin="$(find "${bin_dir}" -type f -name mandrake -perm -u+x | head -n 1)"
+          if [ -z "${mandrake_bin}" ]; then
+            echo "Error: could not locate executable 'mandrake' binary from MANDRAKE_CHECK_PRESET_URL" >&2
+            exit 1
+          fi
+
+          shopt -s nullglob
+          preset_files=(presets/myth2/*.toml presets/tfl/*.toml examples/*.toml)
+          if [ "${#preset_files[@]}" -gt 0 ]; then
+            "${mandrake_bin}" --check-preset --strict "${preset_files[@]}"
+          fi

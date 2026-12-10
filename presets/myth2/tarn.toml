@@ -1,0 +1,31 @@
+schema_version = 1
+
+plugin = "Tarn"
+checksums = ["0x7d63a955"]
+game = "myth2"
+
+[meta]
+author = "Mandrake"
+notes = "Warm sunrise ambient lighting and tannin-tinted peat lake water for Tarn (85tl, 85tn)"
+
+[lighting.map.85tl]
+darkness = 0.85
+ambient_color = [1.0, 0.78, 0.62]
+light_intensity = 0.4
+
+[lighting.map.85tn]
+darkness = 0.85
+ambient_color = [1.0, 0.78, 0.62]
+light_intensity = 0.4
+
+[water.map.85tl]
+color_mode = "color"
+water_color = [0.40, 0.30, 0.12]
+dissolved_absorption = [0.05, 0.65, 2.2]
+backscatter_ratio = 0.025
+
+[water.map.85tn]
+color_mode = "color"
+water_color = [0.40, 0.30, 0.12]
+dissolved_absorption = [0.05, 0.65, 2.2]
+backscatter_ratio = 0.025

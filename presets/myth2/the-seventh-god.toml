@@ -1,0 +1,14 @@
+schema_version = 1
+
+plugins = ["TSG Level-Pack v1.4", "TSG Level-Pack v1"]
+checksums = ["0xbd3866b0"]
+game = "myth2"
+
+[meta]
+author = "Mandrake"
+notes = "Moonlit night lighting for The Seventh God: Culture Shock (sg10)"
+
+[lighting.map.sg10]
+darkness = 0.95
+ambient_color = [0.36, 0.42, 0.55]
+light_intensity = 0.65

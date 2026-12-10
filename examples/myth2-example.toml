@@ -1,0 +1,77 @@
+schema_version = 1
+
+plugin = "Example Night Campaign"
+checksums = ["0x1a2b3c4d"]
+game = "myth2"
+
+[meta]
+author = "Mandrake Community"
+notes = "Example Myth II plugin preset demonstrating ambient lighting, height fog, enhanced water, and custom projectile/lightning FX"
+homepage = "https://github.com/bbeazley/mandrake-presets"
+version = "1.0"
+
+[lighting.map.ex01]
+darkness = 0.90
+ambient_color = [0.36, 0.42, 0.55]
+light_intensity = 0.80
+
+[fog.default]
+opacity = 0.30
+falloff = 0.35
+base = 0.0
+patchiness = 0.70
+patch_size = 8.0
+speed = 0.40
+coverage = 0.45
+softness = 0.50
+
+[fog.map.ex01]
+opacity = 0.40
+falloff = 0.30
+base = 0.0
+color = [0.22, 0.28, 0.38]
+patchiness = 0.75
+patch_size = 9.0
+speed = 0.35
+coverage = 0.50
+softness = 0.50
+
+[water]
+turbidity = 1.2
+gusts = true
+
+[water.map.ex01]
+color_mode = "color"
+water_color = [0.10, 0.16, 0.22]
+dissolved_absorption = [0.04, 0.22, 0.65]
+backscatter_ratio = 0.022
+specular = 0.20
+
+[projectile_lighting.proj.exfb]
+color = [0.35, 1.0, 0.55]
+radius = 13.0
+intensity = 1.6
+daytime_intensity = 0.40
+flicker = 0.15
+glow = "magic"
+spark_style = "arcane"
+blast_color = [0.35, 1.0, 0.55]
+blast_radius = 15.0
+blast_intensity = 4.5
+blast_lifetime = 0.58
+blast_sparks = true
+blast_spark_style = "arcane"
+blast_shockwave = true
+shockwave_radius = 11.0
+shockwave_strength = 3.5
+blast_ambient_darkness = 0.45
+blast_ambient_color = [0.30, 0.80, 0.50]
+blast_ambient_lifetime = 1.4
+
+[projectile_lighting.ligh.exli]
+color = [0.65, 0.45, 1.0]
+radius = 14.0
+intensity = 1.8
+flicker = 0.35
+glow = "lightning"
+spark_style = "electric"

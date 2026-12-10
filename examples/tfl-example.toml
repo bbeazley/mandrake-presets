@@ -1,0 +1,55 @@
+schema_version = 1
+
+plugins = ["Example TFL Overhaul", "Example TFL Overhaul Patch"]
+checksums = ["0x2b3c4d5e"]
+game = "tfl"
+
+[meta]
+author = "Mandrake Community"
+notes = "Example Myth: The Fallen Lords plugin preset demonstrating TFL moonlight, winter mist, dark tarn water, and projectile/lightning lighting"
+version = "1.0"
+
+[lighting.tfl.map.ex02]
+darkness = 0.82
+ambient_color = [0.52, 0.62, 0.82]
+light_intensity = 0.70
+
+[fog.tfl.map.ex02]
+opacity = 0.20
+falloff = 0.30
+base = 0.0
+color = [0.78, 0.84, 0.92]
+patchiness = 0.90
+patch_size = 10.0
+speed = 0.30
+coverage = 0.35
+softness = 0.50
+
+[water.tfl.map.ex02]
+color_mode = "map"
+turbidity = 0.85
+specular = 0.25
+wet_sand = true
+
+[projectile_lighting.tfl.proj.exbo]
+color = [1.0, 0.52, 0.14]
+radius = 12.5
+intensity = 1.9
+daytime_intensity = 0.35
+flicker = 0.14
+glow = "fire"
+spark_style = "fire"
+blast_color = [1.0, 0.56, 0.16]
+blast_radius = 14.0
+blast_intensity = 4.2
+blast_lifetime = 0.58
+blast_sparks = true
+blast_spark_style = "fire"
+
+[projectile_lighting.tfl.ligh.exlt]
+color = [0.55, 0.84, 1.0]
+radius = 14.0
+intensity = 2.0
+flicker = 0.35
+glow = "lightning"
+spark_style = "electric"
