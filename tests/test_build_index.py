@@ -521,6 +521,102 @@ darkness = 0.6
         rc = build_index.main(["--check-file", str(tarn), str(example)])
         self.assertEqual(rc, 0)
 
+    def test_validates_directional_sun_keys_across_lighting_tables(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            path = write_preset(
+                root,
+                "myth2",
+                "sunset.toml",
+                """\
+schema_version = 1
+plugin = "Sunset Mod"
+
+[meta]
+author = "Tester"
+
+[lighting]
+sun_elevation = 3.0
+sun_azimuth = -360.0
+sun_color = [0.0, 0.5, 1.0]
+sun_intensity = 0.0
+sun_shadow_strength = 0.0
+
+[lighting.default]
+sun_elevation = 89.0
+sun_azimuth = 360.0
+sun_color = [1.0, 0.85, 0.65]
+sun_intensity = 3.0
+sun_shadow_strength = 1.0
+
+[lighting.map.lots]
+darkness = 0.58
+ambient_color = [0.72, 0.46, 0.42]
+light_intensity = 0.85
+sun_elevation = 14.0
+sun_azimuth = -134.3
+sun_color = [1.0, 0.56, 0.24]
+sun_intensity = 0.65
+sun_shadow_strength = 0.60
+
+[lighting.tfl.map.03di]
+sun_elevation = 25
+sun_azimuth = 0
+sun_color = [1, 0.8, 0.6]
+sun_intensity = 1
+sun_shadow_strength = 0.5
+""",
+            )
+            rec, diags = build_index.validate_preset_file(path, expected_game="myth2")
+            self.assertIsNotNone(rec)
+            self.assertEqual(diags, [], [d.format() for d in diags])
+            rc = build_index.main(["--strict-warnings", "--check-file", str(path)])
+            self.assertEqual(rc, 0)
+
+    def test_rejects_invalid_directional_sun_bounds_and_types(self) -> None:
+        cases = [
+            ("sun_elevation = 2.9", "`sun_elevation` must be a number in 3.0..=89.0"),
+            ("sun_elevation = 89.1", "`sun_elevation` must be a number in 3.0..=89.0"),
+            ("sun_elevation = true", "`sun_elevation` must be a number in 3.0..=89.0"),
+            ("sun_elevation = nan", "`sun_elevation` must be a number in 3.0..=89.0"),
+            ("sun_azimuth = -360.1", "`sun_azimuth` must be a number in -360.0..=360.0"),
+            ("sun_azimuth = 360.1", "`sun_azimuth` must be a number in -360.0..=360.0"),
+            ('sun_azimuth = "west"', "`sun_azimuth` must be a number in -360.0..=360.0"),
+            ("sun_azimuth = inf", "`sun_azimuth` must be a number in -360.0..=360.0"),
+            ("sun_color = [1.0, 1.1, 0.0]", "`sun_color` must be an [r, g, b] list of 3 numbers in 0.0..=1.0"),
+            ("sun_color = [-0.1, 0.5, 0.5]", "`sun_color` must be an [r, g, b] list of 3 numbers in 0.0..=1.0"),
+            ("sun_color = [1.0, 0.5]", "`sun_color` must be an [r, g, b] list of 3 numbers in 0.0..=1.0"),
+            ("sun_color = [1.0, true, 0.5]", "`sun_color` must be an [r, g, b] list of 3 numbers in 0.0..=1.0"),
+            ("sun_intensity = -0.01", "`sun_intensity` must be a number in 0.0..=3.0"),
+            ("sun_intensity = 3.01", "`sun_intensity` must be a number in 0.0..=3.0"),
+            ('sun_intensity = "bright"', "`sun_intensity` must be a number in 0.0..=3.0"),
+            ("sun_shadow_strength = -0.1", "`sun_shadow_strength` must be a number in 0.0..=1.0"),
+            ("sun_shadow_strength = 1.01", "`sun_shadow_strength` must be a number in 0.0..=1.0"),
+            ("sun_shadow_strength = false", "`sun_shadow_strength` must be a number in 0.0..=1.0"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for idx, (line, expected) in enumerate(cases):
+                path = write_preset(
+                    root,
+                    "myth2",
+                    f"bad-sun-{idx}.toml",
+                    f"""\
+schema_version = 1
+plugin = "Bad Sun {idx}"
+
+[meta]
+author = "Tester"
+
+[lighting.map.ab01]
+{line}
+""",
+                )
+                rec, diags = build_index.validate_preset_file(path, expected_game="myth2")
+                self.assertIsNone(rec, f"expected rejection for `{line}`")
+                messages = "\n".join(d.message for d in diags)
+                self.assertIn(expected, messages, f"unexpected diagnostics for `{line}`: {messages}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -116,7 +116,7 @@ homepage = "https://..."                                # optional
 version = "1.0"                                         # optional
 ```
 
-### `[lighting]` — Ambient & Night Lighting
+### `[lighting]` — Ambient, Night & Directional Sun Lighting
 
 Maps without a `[lighting]` table keep Bungie's baked daytime lighting.
 
@@ -129,6 +129,13 @@ Maps without a `[lighting]` table keep Bungie's baked daytime lighting.
 | `darkness` | float `0.0..=1.0` | How strongly real-time lighting dims baked lighting |
 | `ambient_color` | `[r, g, b]`, each `0.0..=1.0` | Night/overcast ambient tint |
 | `light_intensity` | float `>= 0.0` | Multiplier for dynamic point lights on this map |
+| `sun_elevation` | float `3.0..=89.0` | Sun angle in degrees above horizon (lower = longer shadows; default `25.0`) |
+| `sun_azimuth` | float `-360.0..=360.0` | Sun compass angle in degrees (default `-134.3`, same convention as water `light_fallback`) |
+| `sun_color` | `[r, g, b]`, each `0.0..=1.0` | Directional sunlight tint (default `[1.0, 0.85, 0.65]`) |
+| `sun_intensity` | float `0.0..=3.0` | Directional sunlight boost on lit surfaces (default `0.0`) |
+| `sun_shadow_strength` | float `0.0..=1.0` | Cast shadow darkening factor (default `0.0`) |
+
+Directional sun and cast shadows are inactive unless `sun_intensity > 0.0` or `sun_shadow_strength > 0.0` (and `--lighting` is not `off`).
 
 ### `[fog]` — Height Fog (`--fog on`)
 

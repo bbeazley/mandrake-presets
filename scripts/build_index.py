@@ -42,6 +42,19 @@ ALLOWED_META_KEYS = frozenset({"author", "notes", "homepage", "version"})
 GLOW_MODES = frozenset({"none", "fire", "magic", "lightning"})
 SPARK_STYLES = frozenset({"none", "fire", "electric", "arcane"})
 
+LIGHTING_FIELD_KEYS = frozenset(
+    {
+        "darkness",
+        "light_intensity",
+        "ambient_color",
+        "sun_elevation",
+        "sun_azimuth",
+        "sun_color",
+        "sun_intensity",
+        "sun_shadow_strength",
+    }
+)
+
 WATER_BOOL_KEYS = frozenset(
     {
         "physical",
@@ -239,11 +252,37 @@ def validate_lighting_layer(
                 diags.append(Diagnostic(path, f"{section}: `light_intensity` must be a number >= 0.0"))
         elif key == "ambient_color":
             check_rgb(value, "ambient_color", section, path, diags)
+        elif key == "sun_elevation":
+            if not is_finite_number(value) or not (3.0 <= float(value) <= 89.0):
+                diags.append(
+                    Diagnostic(path, f"{section}: `sun_elevation` must be a number in 3.0..=89.0")
+                )
+        elif key == "sun_azimuth":
+            if not is_finite_number(value) or not (-360.0 <= float(value) <= 360.0):
+                diags.append(
+                    Diagnostic(path, f"{section}: `sun_azimuth` must be a number in -360.0..=360.0")
+                )
+        elif key == "sun_color":
+            check_rgb(value, "sun_color", section, path, diags)
+        elif key == "sun_intensity":
+            if not is_finite_number(value) or not (0.0 <= float(value) <= 3.0):
+                diags.append(
+                    Diagnostic(path, f"{section}: `sun_intensity` must be a number in 0.0..=3.0")
+                )
+        elif key == "sun_shadow_strength":
+            if not is_finite_number(value) or not (0.0 <= float(value) <= 1.0):
+                diags.append(
+                    Diagnostic(
+                        path, f"{section}: `sun_shadow_strength` must be a number in 0.0..=1.0"
+                    )
+                )
         else:
             diags.append(
                 Diagnostic(
                     path,
-                    f"{section}: unknown key `{key}` (expected darkness, light_intensity, or ambient_color)",
+                    f"{section}: unknown key `{key}` (expected darkness, light_intensity, "
+                    "ambient_color, sun_elevation, sun_azimuth, sun_color, sun_intensity, or "
+                    "sun_shadow_strength)",
                 )
             )
 
@@ -254,7 +293,7 @@ def validate_lighting_section(table: Any, path: str, diags: list[Diagnostic]) ->
         return
     direct_fields: dict[str, Any] = {}
     for key, value in table.items():
-        if key in ("darkness", "light_intensity", "ambient_color"):
+        if key in LIGHTING_FIELD_KEYS:
             direct_fields[key] = value
         elif key == "default":
             validate_lighting_layer(value, "[lighting.default]", path, diags)
